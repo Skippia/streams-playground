@@ -1,20 +1,11 @@
-import {createDefaultPreset} from 'ts-jest'
-
-const tsJestTransformCfg = createDefaultPreset().transform;
-
-/** @type {import("jest").Config} **/
 export default {
-  testEnvironment: "node",
-  transform: {
-    ...tsJestTransformCfg,
-  },
   clearMocks: true,
   collectCoverage: true,
   coverageDirectory: "coverage",
-  coverageProvider: "v8",
+  coverageProvider: "v8", 
   coverageReporters: [
     "text",
-    // "iconv"
+    "lcov"
   ],
   coverageThreshold: {
     global: {
