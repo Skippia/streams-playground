@@ -1,0 +1,7 @@
+	[duplex] hey this is also a readable
+My name is Andrew[1]
+My name is Andrew[2]
+My name is Andrew[3]
+My name is Andrew[4]
+My name is Andrew[5]
+My name is Andrew[6]
