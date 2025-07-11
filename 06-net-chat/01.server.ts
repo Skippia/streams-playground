@@ -22,6 +22,9 @@ const broadcastMessage = (newSocket: Socket) => new Writable({
   },
 })
 
+/**
+ * Run each time when new client connects to the server
+ */
 const server = net.createServer(socket =>
   socket.pipe(broadcastMessage(socket))
 )
