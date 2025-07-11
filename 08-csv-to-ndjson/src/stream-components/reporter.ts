@@ -5,16 +5,19 @@ import { PassThrough } from 'node:stream'
 // Buffer.from('{"id":0,"name":"erick-1","desc":"1-text","age":"1"}').byteLength
 
 const A_HUNDRED_PERCENT = 100
+
 export default class Reporter {
   #loggerFn
   LINE_LENGTH_AFTER_TURNED_INTO_JSON = 40
+  
   constructor({ logger = log } = {}) {
     this.#loggerFn = logger
   }
 
   #onData(amount: number) {
     let totalChunks = 0
-    return (chunk: Buffer) => {
+
+    return (chunk: Buffer): void => {
       totalChunks += (chunk.length - this.LINE_LENGTH_AFTER_TURNED_INTO_JSON)
       const processed = A_HUNDRED_PERCENT / amount * totalChunks
       this.#loggerFn(`processed ${processed.toFixed(2)}%`)
@@ -22,8 +25,10 @@ export default class Reporter {
   }
   progress(amount: number) {
     const progress = new PassThrough()
+
     progress.on('data', this.#onData(amount))
     progress.on('end', () => this.#loggerFn(`processed ${A_HUNDRED_PERCENT}.00%`))
+
     return progress
   }
 }

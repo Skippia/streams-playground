@@ -1,7 +1,7 @@
 {
   "name": "streams-playground",
   "version": "1.0.0",
-  "description": "Playgroud to play around with streams in Node.js",
+  "description": "Playground to play around with streams in Node.js",
   "main": "index.js",
   "type": "module",
   "scripts": {

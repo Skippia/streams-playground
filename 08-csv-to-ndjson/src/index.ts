@@ -16,6 +16,7 @@ import { pipeline } from "node:stream/promises"
 
 const filename = '../big.csv'
 const reporter = new Reporter()
+
 const {
   size: fileSize
 } = statSync(filename)
@@ -33,12 +34,14 @@ const processData = new Transform({
     return callback(null, result)
   }
 })
+
 const csvToJSON = new CSVToNDJSON({
   delimiter: ',',
   headers: ['id', 'name', 'desc', 'age']
 })
 
 const startedAt = Date.now()
+
 await pipeline(
   createReadStream(filename),
   csvToJSON,

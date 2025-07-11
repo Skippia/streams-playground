@@ -28,11 +28,11 @@ describe('CSV to NDJSON test suite', () => {
     csvToJSON.write(csvString)
     csvToJSON.end()
 
-    const [current] = fn.mock.lastCall
+    const [current] = fn.mock.lastCall as [string]
     expect(JSON.parse(current)).toStrictEqual(JSON.parse(expected))
-
   })
-  it('it should work with strings that doesnt contains breaklines at the end', () => {
+
+  it('it should work with strings that doesn\'t contains breaklines at the end', () => {
     const csvString = `id,name,address\n01,erick,address01`
     const csvToJSON = new CSVToNDJSON({
       delimiter: ',',
@@ -50,10 +50,11 @@ describe('CSV to NDJSON test suite', () => {
     csvToJSON.write(csvString)
     csvToJSON.end()
 
-    const [current] = fn.mock.lastCall
+    const [current] = fn.mock.lastCall as [string]
     expect(JSON.parse(current)).toStrictEqual(JSON.parse(expected))
   })
-  it('it should work with files that has breaklines in the begging in of the string', () => {
+
+  it('it should work with files that has breaklines in the begining in of the string', () => {
     const csvString = `\n\nid,name,address\n\n01,erick,address01\n02,ana,mystreet\n\n`
     const csvToJSON = new CSVToNDJSON({
       delimiter: ',',

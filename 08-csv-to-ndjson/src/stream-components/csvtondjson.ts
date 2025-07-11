@@ -24,18 +24,19 @@ export default class CSVToNDJSON extends Transform {
     // and doesn't have a breakline 
     // will concat with the previous read chunk
     // 1st time = 01,
-    // 2st time = ,erick,adreress\n
+    // 2st time = ,erick,addresses\n
     // try parsing and returning data!
     this.#buffer = Buffer.concat([this.#buffer, chunk])
     let breaklineIndex = 0
+
     while (breaklineIndex !== INDEX_NOT_FOUND) {
       breaklineIndex = this.#buffer.indexOf(Buffer.from(BREAK_LINE_SYMBOL))
+
       if (breaklineIndex === INDEX_NOT_FOUND) break;
 
       const lineToProcessIndex = breaklineIndex + BREAK_LINE_SYMBOL.length
       const line = this.#buffer.subarray(0, lineToProcessIndex)
       const lineData = line.toString()
-
 
       // I'll remove from the main buffer the data
       // we already processed!
@@ -43,8 +44,10 @@ export default class CSVToNDJSON extends Transform {
 
       // if it's an empty line ignore this line
       if (lineData === BREAK_LINE_SYMBOL) continue;
+
       const NDJSONLine = []
       const headers = Array.from(this.#headers)
+
       for (const item of lineData.split(this.#delimiter)) {
         const key = headers.shift()
         const value = item.replace(BREAK_LINE_SYMBOL, "")
@@ -52,14 +55,16 @@ export default class CSVToNDJSON extends Transform {
 
         NDJSONLine.push(`"${key}":"${value}"`)
       }
+
       if (!NDJSONLine.length) continue;
+      
       const ndJSONData = NDJSONLine.join(',')
 
       yield Buffer.from('{'.concat(ndJSONData).concat('}').concat(BREAK_LINE_SYMBOL))
     }
   }
-  _transform(chunk: Buffer, enc: string, callback: () => void) {
 
+  _transform(chunk: Buffer, enc: string, callback: () => void) {
     for (const item of this.#updateBuffer(chunk)) {
       this.push(item);
     }
