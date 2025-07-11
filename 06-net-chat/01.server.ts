@@ -4,20 +4,24 @@ import { Writable } from 'node:stream'
 
 const connectionsMap = new Map<string, Socket>()
 
-const broadcastMessage = (newSocket: Socket) => new Writable({
+const broadcastMessage = (currentSocketId: string) => new Writable({
   write(chunk, encoding, callback) {
-    const message = chunk.toString()
+    /**
+     * Get message which client typed in terminal
+     */
+    const message = chunk.toString();
 
-      ;[...connectionsMap.values()]
-        .filter(socket => socket.id !== newSocket.id)
-        .forEach(socket => {
-          const data = JSON.stringify({
-            message: chunk.toString(),
-            id: socket.id.slice(0, 4)
-          })
-
-          socket.write(data)
+    [...connectionsMap.values()]
+      .filter(socket => socket.id !== currentSocketId)
+      .forEach(socket => {
+        const data = JSON.stringify({
+          message,
+          id: socket.id.slice(0, 4)
         })
+
+        socket.write(data)
+      })
+
     callback()
   },
 })
@@ -26,9 +30,13 @@ const broadcastMessage = (newSocket: Socket) => new Writable({
  * Run each time when new client connects to the server
  */
 const server = net.createServer(socket =>
-  socket.pipe(broadcastMessage(socket))
+  /**
+   * We get client's socket (duplex stream).
+   * Then we pipe this socket to writable stream which 
+   * just broadcast each following message into each another socket
+   */
+  socket.pipe(broadcastMessage(socket.id))
 )
-
 
 server.on('connection', socket => {
   socket.id = randomUUID()
