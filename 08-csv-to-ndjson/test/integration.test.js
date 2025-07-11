@@ -1,10 +1,4 @@
-import {
-  expect,
-  describe,
-  afterAll,
-  it,
-  jest
-} from '@jest/globals'
+import { describe, it, expect, afterAll, vi } from 'vitest'
 import CSVToNDJSON from '../src/stream-components/csvtondjson.js'
 import { pipeline } from 'node:stream/promises'
 import { Readable, Writable } from 'node:stream'
@@ -18,7 +12,7 @@ describe('CSV to NDJSON', () => {
       delimiter: ',',
       headers: ['id','name','desc']
     })
-    const spy = jest.fn()
+    const spy = vi.fn()
     await pipeline(
       Readable.from(csvString),
       csvToJSON,
@@ -53,6 +47,5 @@ describe('CSV to NDJSON', () => {
       name: 'ana',
       desc: 'lorem'
     }) 
-
   })
 })

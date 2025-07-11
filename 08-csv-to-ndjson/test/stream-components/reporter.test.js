@@ -1,15 +1,9 @@
-import {
-  expect,
-  describe,
-  afterAll,
-  it,
-  jest
-} from '@jest/globals'
+import { describe, it, expect, afterAll, vi } from 'vitest'
 import Reporter from '../../src/stream-components/reporter.js'
 
 describe('Reporter test suite', () => {
   it('it should print progress status correctly', () => {
-    const loggerMock = jest.fn()
+    const loggerMock = vi.fn()
     const reporter = new Reporter({
       logger: loggerMock
     })
@@ -26,12 +20,7 @@ describe('Reporter test suite', () => {
     for(const index in loggerMock.mock.calls) {
       const [ call ] = loggerMock.mock.calls[index]
       const expected = (Number(index) + 1) * multiple
-      // 10
-      // 20
-      // 30
-      // 40.12
       expect(call).toStrictEqual(`processed ${expected}.00%`)
-      
     }
   })
 })

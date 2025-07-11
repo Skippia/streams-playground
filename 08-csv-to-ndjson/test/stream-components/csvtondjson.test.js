@@ -1,9 +1,4 @@
-import {
-  expect,
-  describe,
-  it,
-  jest
-} from '@jest/globals'
+import { describe, it, expect, vi } from 'vitest'
 
 import CSVToNDJSON from '../../src/stream-components/csvtondjson.js'
 /*
@@ -28,7 +23,7 @@ describe('CSV to NDJSON test suite', () => {
       address: 'address01'
     })
 
-    const fn = jest.fn()
+    const fn = vi.fn()
     csvToJSON.on('data', fn)
     csvToJSON.write(csvString)
     csvToJSON.end()
@@ -50,7 +45,7 @@ describe('CSV to NDJSON test suite', () => {
       address: 'address01'
     })
 
-    const fn = jest.fn()
+    const fn = vi.fn()
     csvToJSON.on('data', fn)
     csvToJSON.write(csvString)
     csvToJSON.end()
@@ -80,7 +75,7 @@ describe('CSV to NDJSON test suite', () => {
 
     ]
 
-    const fn = jest.fn()
+    const fn = vi.fn()
     csvToJSON.on('data', fn)
     csvToJSON.write(csvString)
     csvToJSON.end()
@@ -91,6 +86,4 @@ describe('CSV to NDJSON test suite', () => {
     expect(JSON.parse(firstCall)).toStrictEqual(JSON.parse(expected[0]))
     expect(JSON.parse(secondCall)).toStrictEqual(JSON.parse(expected[1]))
   })
-
-
 })
