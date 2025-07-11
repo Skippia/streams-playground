@@ -8,7 +8,17 @@ function log(message: string) {
   process.stdout.write(message)
 }
 
-const output = new Writable({
+const resetChatAfterSent = new PassThrough()
+
+resetChatAfterSent.on('data', _ => {
+  log('type: ')
+})
+
+
+const socket = net.connect({ port: 3000 })
+
+const inputStream = process.stdin
+const outputStream = new Writable({
   write(chunk, enc, callback) {
     const {
       id, message
@@ -23,14 +33,7 @@ const output = new Writable({
   }
 })
 
-const resetChatAfterSent = new PassThrough()
-
-resetChatAfterSent.on('data', _ => {
-  log('type: ')
-})
-
-process.stdin
+inputStream
   .pipe(resetChatAfterSent)
-  .pipe(net.connect(3000))
-  .pipe(output)
-
+  .pipe(socket)
+  .pipe(outputStream)

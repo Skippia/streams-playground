@@ -1,41 +1,36 @@
-import net from 'node:net'
+import net, { Socket } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { Writable } from 'node:stream'
 
-const users = new Map()
+const connectionsMap = new Map<string, Socket>()
 
-const notifySubscribers = (socketId: string, data: string) => {
-  ;[...users.values()]
-    .filter(userSocket => userSocket.id !== socketId)
-    .forEach(userSocket => userSocket.write(data))
+const broadcastMessage = (newSocket: Socket) => new Writable({
+  write(chunk, encoding, callback) {
+    const message = chunk.toString()
 
-}
+      ;[...connectionsMap.values()]
+        .filter(socket => socket.id !== newSocket.id)
+        .forEach(socket => {
+          const data = JSON.stringify({
+            message: chunk.toString(),
+            id: socket.id.slice(0, 4)
+          })
 
-const streamBroadcaster = (socket: net.Socket) => {
-  return new Writable({
-    write(chunk, enc, callback) {
-      const data = JSON.stringify({
-        message: chunk.toString(),
-        id: socket.id.slice(0, 4)
-      })
+          socket.write(data)
+        })
+    callback()
+  },
+})
 
-      notifySubscribers(socket.id, data)
+const server = net.createServer(socket =>
+  socket.pipe(broadcastMessage(socket))
+)
 
-      callback(null)
-    }
-  })
-}
-
-const server = net
-  .createServer((socket) => {
-    socket.pipe(streamBroadcaster(socket))
-  })
 
 server.on('connection', socket => {
   socket.id = randomUUID()
-  console.log('new connection!', socket.id)
 
-  users.set(socket.id, socket)
+  connectionsMap.set(socket.id, socket)
 
   socket.write(JSON.stringify({
     id: socket.id.slice(0, 4)
@@ -43,11 +38,10 @@ server.on('connection', socket => {
 
   socket.on('close', () => {
     console.log('disconnected!', socket.id)
-    users.delete(socket.id)
+    connectionsMap.delete(socket.id)
   })
+
+  console.log(`new connection! ${socket.id}`)
 })
 
-
-server.listen(3000, () => console.log('server is running at 3000'))
-
-
+server.listen(3000, () => console.log('Server starts on 3000'))
