@@ -1,0 +1,19 @@
+{
+  "name": "10-streams-operators-with-sqlite",
+  "version": "0.0.1",
+  "description": "",
+  "main": "index.ts",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx --watch src/index.ts",
+    "seed": "rm -rf data && mkdir -p data && tsx src/seed.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@faker-js/faker": "7.6",
+    "sqlite3": "5.1"
+  }
+}

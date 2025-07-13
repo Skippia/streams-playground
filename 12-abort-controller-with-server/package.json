@@ -1,0 +1,17 @@
+{
+  "name": "12-abort-controller-with-server",
+  "version": "0.0.1",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "server": "tsx --watch src/server.ts",
+    "client": "tsx --watch src/client.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "blessed": "^0.1.81"
+  }
+}
