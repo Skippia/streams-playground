@@ -5,6 +5,7 @@ import { Readable, Transform } from 'node:stream'
 import { TransformStream, WritableStream } from 'node:stream/web'
 import csvtojson from 'csvtojson'
 import { setTimeout } from 'node:timers/promises'
+import { buffer } from 'node:stream/consumers'
 
 const __dirname = import.meta.dirname
 
@@ -40,10 +41,17 @@ const server = createServer(async (req, res) => {
         .pipeThrough(Transform.toWeb(csvtojson()))
         .pipeThrough(new TransformStream({
           transform: async (chunk, controller) => {
-            const stringData = Buffer.from(chunk)
-            const parsedData = JSON.parse(stringData)
+            // Convert Uint8Array into Buffer<string>
+            const buffer = Buffer.from(chunk)
 
-            await setTimeout(1000)
+            const parsedData = JSON.parse(buffer.toString())
+
+            console.log({
+              chunk,
+              buffer,
+            })
+
+            await setTimeout(100000)
 
             controller.enqueue(JSON.stringify({
               title: parsedData.title,
