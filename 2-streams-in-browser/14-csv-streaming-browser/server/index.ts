@@ -40,7 +40,7 @@ const server = createServer(async (req, res) => {
         .pipeThrough(Transform.toWeb(csvtojson()))
         .pipeThrough(new TransformStream({
           transform: async (chunk, controller) => {
-            const stringData = Buffer.from(chunk) as unknown as string
+            const stringData = Buffer.from(chunk)
             const parsedData = JSON.parse(stringData)
 
             await setTimeout(1000)

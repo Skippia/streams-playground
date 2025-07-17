@@ -1,19 +1,17 @@
 {
-  "name": "server",
+  "name": "client",
   "version": "1.0.0",
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "dev": "tsx --watch ./index.ts"
+    "start": "http-server .",
+    "test": "vitest"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "devDependencies": {
-    "@types/csvtojson": "^2.0.3"
-  },
-  "dependencies": {
-    "csvtojson": "^2.0.10"
+    "http-server": "^14.1.1"
   }
 }
