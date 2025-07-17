@@ -14,6 +14,8 @@ const corsHeaders = {
 }
 
 const server = createServer(async (req, res) => {
+  let counter = 0
+
   if (req.method === 'OPTIONS') {
     res.writeHead(204, corsHeaders)
     res.end()
@@ -24,6 +26,7 @@ const server = createServer(async (req, res) => {
 
   req.once('close', () => {
     console.log('Abort signal')
+    console.log(`connection was closed! ${counter} processed...`)
     abortController.abort()
   })
 
@@ -51,6 +54,7 @@ const server = createServer(async (req, res) => {
         }))
         .pipeTo(new WritableStream({
           write(chunk) {
+            counter++
             res.write(chunk)
           },
           close() {

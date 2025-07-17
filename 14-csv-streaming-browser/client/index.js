@@ -9,7 +9,6 @@ const [start, stop, cards] = ['#start', '#stop', '#cards'].map(selector => docum
 start.addEventListener('click', consumeAPI)
 stop.addEventListener('click', stopConsumeAPI)
 
-
 async function consumeAPI() {
   const response = await fetch(API_URL, {
     signal: currentAbortController.signal
