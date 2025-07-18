@@ -27,11 +27,8 @@ function merge(readableStreams: Readable[]) {
 }
 
 function setupChildProcessAsStream(cp: ChildProcess, pathToFile: string) {
-  const stream = new Readable({
-    read() { }
-  })
+  const stream = new Readable({ read() { } })
 
-  // Listen answer from child process and push it to stream
   cp.on('message', ({ status, message }: { status: string, message: Object }) => {
     if (status === 'error') {
       console.log({

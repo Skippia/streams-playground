@@ -21,7 +21,7 @@ function merge(readableStreams: Readable[]) {
 
       if (waiting === 0) {
         console.log('[5] End merging stream')
-        passThrough.end()
+        passThrough.emit('end')
       }
     })
   }
@@ -40,7 +40,7 @@ function setupWorkerAsStream(worker: Worker, pathToFile: string) {
         message
       });
 
-      outputStream.emit('end');
+      outputStream.push(null)
     }
 
     else if (status === 'success') {
@@ -67,7 +67,9 @@ function setupWorkerAsStream(worker: Worker, pathToFile: string) {
 }
 
 const initializeWorkerStreams = async () => {
-  const backgroundJobPath = './background.job.js'
+  // const backgroundJobPath = './background.job.js'
+  // const backgroundJobPath = './background.job-using-readline.js'
+  const backgroundJobPath = './background.job-using-pipeline.js'
 
   const files = (await readdir('./database'))
     .filter(item => !item.includes('output'))
@@ -98,9 +100,7 @@ const run = async () => {
       for await (const chunk of source) {
         for (const line of chunk.toString().trim().split('\n')) {
           const { file, ...data } = JSON.parse(line)
-
           const counter = counters[data.threadId].counter++
-
           // console.log(`${file} found ${counter} so far...`)
 
           yield JSON.stringify(data).concat('\n')

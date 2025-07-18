@@ -15,7 +15,7 @@ function merge(readableStreams) {
             waiting--;
             if (waiting === 0) {
                 console.log('[5] End merging stream');
-                passThrough.end();
+                passThrough.emit('end');
             }
         });
     }
@@ -30,7 +30,7 @@ function setupWorkerAsStream(worker, pathToFile) {
                 threadId: worker.threadId,
                 message
             });
-            outputStream.emit('end');
+            outputStream.push(null);
         }
         else if (status === 'success') {
             outputStream.push(JSON.stringify({
@@ -51,7 +51,9 @@ function setupWorkerAsStream(worker, pathToFile) {
     return outputStream;
 }
 const initializeWorkerStreams = async () => {
-    const backgroundJobPath = './background.job.js';
+    // const backgroundJobPath = './background.job.js'
+    // const backgroundJobPath = './background.job-using-readline.js'
+    const backgroundJobPath = './background.job-using-pipeline.js';
     const files = (await readdir('./database'))
         .filter(item => !item.includes('output'));
     const counters = {};
