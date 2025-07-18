@@ -14,6 +14,7 @@ function merge(readableStreams) {
         stream.once('end', () => {
             waiting--;
             if (waiting === 0) {
+                console.log('[5] End merging stream');
                 passThrough.end();
             }
         });
@@ -21,60 +22,57 @@ function merge(readableStreams) {
     return passThrough;
 }
 function setupWorkerAsStream(worker, pathToFile) {
-    const stream = new Readable({
-        read() { }
-    });
-    // Listen answer from worker and push it to stream
+    const outputStream = new Readable({ read() { } });
     worker.on('message', ({ status, message }) => {
         if (status === 'error') {
             console.log({
-                msg: 'got an error!',
-                file: pathToFile,
+                msg: 'got an error!', file: pathToFile,
+                threadId: worker.threadId,
                 message
             });
-            // this will make our stream for this file stop
-            stream.emit('end');
-            return;
+            outputStream.emit('end');
         }
-        stream.push(JSON.stringify({
-            ...message,
-            file: pathToFile,
-        }).concat("\n"));
+        else if (status === 'success') {
+            outputStream.push(JSON.stringify({
+                ...message,
+                file: pathToFile,
+                threadId: worker.threadId
+            }).concat("\n"));
+        }
+        else if (status === 'done') {
+            console.log('[4] Worker is done, terminate it');
+            worker.terminate();
+        }
     });
-    // Send "job" to the worker (run it)
+    worker.once('exit', (code) => {
+        console.log(`[6] Worker is exited with code ${code}`);
+    });
     worker.postMessage(pathToFile);
-    return stream;
+    return outputStream;
 }
 const initializeWorkerStreams = async () => {
     const backgroundJobPath = './background.job.js';
     const files = (await readdir('./database'))
         .filter(item => !item.includes('output'));
+    const counters = {};
     const workerStreams = [];
-    const workers = [];
-    let i = 0;
     for (const file of files) {
         const worker = new Worker(backgroundJobPath);
-        worker.once('exit', () => {
-            console.log('worker terminate');
-        });
-        // Initialize and run worker
+        counters[worker.threadId] = { counter: 1 };
         const stream = setupWorkerAsStream(worker, `./database/${file}`);
-        stream.on('end', () => {
-            console.log('stream end');
-            worker.terminate();
-        });
         workerStreams.push(stream);
-        workers.push(worker);
     }
-    return { workerStreams, workers };
+    return { workerStreams, counters };
 };
 const run = async () => {
-    const { workerStreams, workers } = await initializeWorkerStreams();
+    const { workerStreams, counters } = await initializeWorkerStreams();
     const allStreams = merge(workerStreams);
     await pipeline(allStreams, async function* (source) {
         for await (const chunk of source) {
             for (const line of chunk.toString().trim().split('\n')) {
                 const { file, ...data } = JSON.parse(line);
+                const counter = counters[data.threadId].counter++;
+                // console.log(`${file} found ${counter} so far...`)
                 yield JSON.stringify(data).concat('\n');
             }
         }

@@ -1,6 +1,4 @@
-// background.job.ts
-
-import { createReadStream } from 'node:fs'
+import { createReadStream, read } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
 import split from 'split'
 import { workerData, parentPort } from 'node:worker_threads'
@@ -8,24 +6,35 @@ import { workerData, parentPort } from 'node:worker_threads'
 parentPort!.once('message', async (pathToFile: string) => {
   console.log('Run background job: ', pathToFile)
 
+
   try {
-    await pipeline(
-      createReadStream(pathToFile),
-      split(),
-      async function* (source) {
-        for await (const chunk of source) {
-          if (!chunk.length) continue
-          const item = JSON.parse(chunk)
-          if (!item.email.includes('gmail')) continue
-          parentPort!.postMessage({
-            status: 'success',
-            message: item
-          })
-        }
-      }
-    )
-    
-    // Signal that the job is done
+    const lineStream = createReadStream(pathToFile).pipe(split())
+
+    lineStream.on('data', async (chunk) => {
+      if (!chunk.length) return
+
+      const item = JSON.parse(chunk)
+
+      if (!item.email.includes('gmail')) return
+
+      parentPort!.postMessage({
+        status: 'success',
+        message: item
+      })
+
+    })
+
+    await new Promise<void>((resolve, reject) => {
+      lineStream.on('end', () => {
+        console.log('[2] Filtering stream in worker has been ended')
+        resolve()
+      })
+
+      lineStream.on('error', reject)
+    })
+
+    console.log('[3] Worker has finished its work')
+
     parentPort!.postMessage({
       status: 'done'
     })
