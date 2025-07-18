@@ -1,36 +1,37 @@
+// background.job.ts
+
 import { createReadStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
 import split from 'split'
-import process from 'node:process'
+import { workerData, parentPort } from 'node:worker_threads'
 
-process.once('message', async (pathToFile: string) => {
+parentPort!.once('message', async (pathToFile: string) => {
+  console.log('Run background job: ', pathToFile)
+
   try {
-    /**
-     * 1. Read the file
-     * 2. Split the file into lines
-     * 3. Process each line (filter only gmail emails)
-     */
     await pipeline(
       createReadStream(pathToFile),
       split(),
       async function* (source) {
         for await (const chunk of source) {
           if (!chunk.length) continue
-
           const item = JSON.parse(chunk)
-
           if (!item.email.includes('gmail')) continue
-
-          process.send!({
+          parentPort!.postMessage({
             status: 'success',
             message: item
           })
         }
       }
     )
+    
+    // Signal that the job is done
+    parentPort!.postMessage({
+      status: 'done'
+    })
 
   } catch (error) {
-    process.send!({
+    parentPort!.postMessage({
       status: 'error',
       message: (error as Error).message
     })
