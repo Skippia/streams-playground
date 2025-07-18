@@ -1,31 +1,32 @@
+// background.job.ts
 import { createReadStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import split from 'split';
 import { parentPort } from 'node:worker_threads';
-import { pipeline } from 'node:stream/promises';
 parentPort.once('message', async (pathToFile) => {
     console.log('Run background job: ', pathToFile);
     try {
         await pipeline(createReadStream(pathToFile), split(), async function* (source) {
             for await (const chunk of source) {
                 if (!chunk.length)
-                    return;
+                    continue;
                 const item = JSON.parse(chunk);
                 if (!item.email.includes('gmail'))
-                    return;
+                    continue;
                 parentPort.postMessage({
                     status: 'success',
                     message: item
                 });
             }
-        }).catch(error => {
-            if (error.code !== 'ERR_STREAM_PREMATURE_CLOSE') {
-                return Promise.reject(new Error(error));
+        }).catch(err => {
+            if (err.code !== 'ERR_STREAM_PREMATURE_CLOSE') {
+                throw err;
             }
         });
-        console.log('[3] Worker has finished its work');
-        // parentPort!.postMessage({
-        //   status: 'done'
-        // })
+        // Signal that the job is done
+        parentPort.postMessage({
+            status: 'done'
+        });
     }
     catch (error) {
         parentPort.postMessage({
