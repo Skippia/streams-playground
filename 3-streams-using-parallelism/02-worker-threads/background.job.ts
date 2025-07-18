@@ -1,7 +1,6 @@
-import { createReadStream, read } from 'node:fs'
-import { pipeline } from 'node:stream/promises'
+import { createReadStream } from 'node:fs'
 import split from 'split'
-import { workerData, parentPort } from 'node:worker_threads'
+import { parentPort } from 'node:worker_threads'
 
 parentPort!.once('message', async (pathToFile: string) => {
   console.log('Run background job: ', pathToFile)
