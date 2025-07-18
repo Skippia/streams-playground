@@ -1,0 +1,22 @@
+{
+  "name": "02-worker-threads",
+  "version": "0.0.1",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "rm -f ./database/output-gmail.ndjson && tsx src/index.ts && sh check-results.sh",
+    "seed": "node src/seed.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@faker-js/faker": "7.6",
+    "split": "^1.0.1",
+    "tsx": "^4.20.3"
+  },
+  "devDependencies": {
+    "@types/split": "^1.0.5"
+  }
+}
